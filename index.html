@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Blast WA Konsumen</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#128c4a">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#f4f6f5;--card:#fff;--tx:#17211c;--mu:#5d6b64;--bd:#dfe5e2;--pri:#128c4a;--prit:#fff;--chip:#e9efec;--p1:#d93025;--p2:#e8710a;--p3:#b08900;--p4:#6b7a73;--ok:#e3f4ea;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101513;--card:#1a211e;--tx:#e8eeea;--mu:#9aa8a1;--bd:#2c3631;--pri:#2fb36b;--prit:#06130c;--chip:#27322d;--ok:#16291f}}
+:root[data-theme="dark"]{--bg:#101513;--card:#1a211e;--tx:#e8eeea;--mu:#9aa8a1;--bd:#2c3631;--pri:#2fb36b;--prit:#06130c;--chip:#27322d;--ok:#16291f}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:12px}
+h1{font-size:18px;margin:4px 0 2px}
+.sub{color:var(--mu);font-size:13px;margin-bottom:10px}
+.stats{display:flex;gap:8px;margin-bottom:10px}
+.stat{flex:1;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px 10px}
+.stat b{display:block;font-size:20px}.stat span{font-size:12px;color:var(--mu)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:6px 0;z-index:5}
+input,select,textarea,button{font:inherit;color:var(--tx)}
+input[type=search],select,textarea{width:100%;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.filters select{padding:9px 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin:10px 0}
+.card.sent{background:var(--ok)}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.nm{font-weight:650;font-size:16px}
+.tag{display:inline-block;border-radius:999px;padding:2px 8px;font-size:11px;font-weight:700;color:#fff;margin-right:4px}
+.p1{background:var(--p1)}.p2{background:var(--p2)}.p3{background:var(--p3)}.p4{background:var(--p4)}
+.chip{display:inline-block;background:var(--chip);border-radius:999px;padding:2px 8px;font-size:12px;margin:3px 4px 0 0}
+.meta{color:var(--mu);font-size:13px;margin-top:6px}
+.row{display:flex;gap:8px;margin-top:10px}
+.wa{flex:1;text-align:center;background:var(--pri);color:var(--prit);text-decoration:none;font-weight:700;border-radius:10px;padding:11px}
+.wa.off{background:var(--chip);color:var(--mu);pointer-events:none}
+.row select{flex:1;width:auto}
+.skor{font-size:12px;color:var(--mu);white-space:nowrap}
+details{margin:8px 0}summary{cursor:pointer;color:var(--pri);font-weight:600}
+textarea{min-height:200px}
+.btn{background:var(--chip);border:1px solid var(--bd);border-radius:10px;padding:9px 12px;cursor:pointer}
+.more{width:100%;margin:8px 0 20px}
+.empty{text-align:center;color:var(--mu);padding:30px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Blast WA Konsumen</h1>
+<div class="sub">Ketuk “Kirim WA”: WhatsApp terbuka dengan pesan siap kirim. Status tersimpan di ponsel ini.</div>
+<div class="stats">
+<div class="stat"><b id="sTot">0</b><span>Bisa dikirim</span></div>
+<div class="stat"><b id="sSent">0</b><span>Sudah dikirim</span></div>
+<div class="stat"><b id="sLeft">0</b><span>Belum</span></div>
+</div>
+<div class="row" style="margin-bottom:6px"><button class="btn" id="imp" style="flex:1">⬆ Impor data konsumen (Excel)</button></div><input type="file" id="file" accept=".xlsx,.xls,.json" hidden><div class="sub" id="impmsg"></div>
+<button class="btn" id="gedit" style="width:100%;font-weight:700;margin-bottom:6px">✎ Edit template pesan (semua konsumen)</button>
+<div class="sub" id="gok"></div>
+<div class="card" id="gpanel" hidden>
+<div class="sub">Satu template untuk semua konsumen. Pakai {NAMA} dan {PENGIRIM}, nanti otomatis diganti.</div>
+<textarea id="gt" style="min-height:260px"></textarea>
+<div class="sub" style="margin-top:8px">Contoh hasil pesan:</div>
+<div class="card" id="gprev" style="white-space:pre-wrap;margin-top:4px"></div>
+<label class="sub" style="display:flex;gap:8px;align-items:flex-start;margin-top:8px"><input type="checkbox" id="gclr" style="margin-top:3px"> Hapus juga editan pesan per konsumen, supaya semua memakai template baru</label>
+<div class="row"><button class="btn" id="gsave" style="background:var(--pri);color:var(--prit);font-weight:700">Simpan untuk semua</button><button class="btn" id="gcancel">Batal</button></div>
+</div>
+<details><summary>Atur pesan &amp; nama pengirim</summary>
+<div style="margin-top:8px">
+<label class="sub">Nama pengirim</label>
+<input type="search" id="sender" style="margin-bottom:8px">
+<label class="sub">Isi pesan (pakai {NAMA} dan {PENGIRIM})</label>
+<select id="tp" style="margin-bottom:8px"><option value="P1">Template P1 - Sangat Tinggi</option><option value="P2">Template P2 - Tinggi</option><option value="P3">Template P3 - Sedang</option><option value="P4">Template P4 - Rendah</option></select><textarea id="tmpl"></textarea><div class="row"><button class="btn" id="applyall">Salin template ini ke semua prioritas</button></div><div class="sub" style="margin-top:8px">Contoh hasil pesan:</div><div class="card" id="prev" style="white-space:pre-wrap;margin-top:4px"></div><div class="sub">Untuk mengubah pesan satu konsumen saja, ketuk “Edit pesan” di kartunya.</div>
+<div class="row"><button class="btn" id="reset">Kembalikan semua ke awal</button><button class="btn" id="copyst">Salin rekap status</button></div>
+<div class="sub" id="msg"></div>
+</div></details>
+<div class="bar">
+<input type="search" id="q" placeholder="Cari nama atau nomor…">
+<div class="filters">
+<select id="fP"><option value="">Semua prioritas</option><option>P1</option><option>P2</option><option>P3</option><option>P4</option></select>
+<select id="fK"><option value="">Semua status kirim</option><option>Belum</option><option>Terkirim</option><option>Direspon</option><option>Minat - Lanjut</option><option>Closing</option><option>Tidak Berminat</option></select>
+<select id="fB"><option value="">Semua brand</option><option>MOBIL</option><option>MOTOR</option><option>HONDA</option></select>
+<select id="fL"><option value="ok">Hanya yang ada link WA</option><option value="all">Semua (termasuk tanpa link)</option><option value="no">Hanya tanpa link</option></select>
+</div></div>
+<div id="list"></div>
+<button class="btn more" id="more" hidden>Tampilkan lebih banyak</button>
+</div>
+<script src="xlsx.mini.min.js"></script>
+<script>
+let DATA=[];
+const DEF_SENDER="Tim Dana Tunai";
+const DEF_TMPL="Halo Bpk/Ibu {NAMA}, ini {PENGIRIM}. ini Wom Finance Gorontalo. Saya menghubungi Ibu/Bapak karena Ibu/Bapak merupakan salah satu nasabah WOM Finance yang berkesempatan mendapatkan penawaran spesial pengajuan kembali (Top Up / Tambah Dana / Tambah Motor Baru). \n\nKabar baiknya, sekarang Ibu/Bapak bisa mengajukan kembali dengan berbagai kemudahan dan keuntungan, seperti:  Proses pengajuan cepat dan mudah.  Angsuran bisa lebih ringan.  Cukup melengkapi data, petugas kami siap membantu prosesnya.  GRATIS potongan tenor.Pencairan bisa transfer atau tunai\n\nBisa langsung balas pesan ini  ya ibu/bapak";
+const STS=["Belum","Terkirim","Direspon","Minat - Lanjut","Closing","Tidak Berminat"];
+let st={},sender=DEF_SENDER,tmpls={},custom={},curP='P1',open={},shown=30;
+function ld(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+st=ld('blast_st',{});sender=ld('blast_sender',DEF_SENDER);DATA=ld('blast_data',[]);const t0=ld('blast_tmpl',DEF_TMPL);tmpls=ld('blast_tmpls',{P1:t0,P2:t0,P3:t0,P4:t0});custom=ld('blast_custom',{});
+const $=id=>document.getElementById(id);
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function gen(r){return (tmpls[r.p]||DEF_TMPL).split('{NAMA}').join(r.n).split('{PENGIRIM}').join(sender)}
+function msg(r){return custom[r.id]!==undefined?custom[r.id]:gen(r)}
+function link(r){return 'https://wa.me/'+r.wa+'?text='+encodeURIComponent(msg(r))}
+function prev(){const r=DATA.find(x=>x.p===curP&&x.ok)||DATA.find(x=>x.p===curP);$('prev').textContent=r?gen(r):'(tidak ada konsumen di prioritas ini)'}
+function stat(r){return (st[r.id]&&st[r.id].s)||'Belum'}
+function filtered(){
+ const q=$('q').value.trim().toLowerCase(),p=$('fP').value,k=$('fK').value,b=$('fB').value,l=$('fL').value;
+ return DATA.filter(r=>(!q||r.n.toLowerCase().includes(q)||r.wa.includes(q))&&(!p||r.p===p)&&(!k||stat(r)===k)&&(!b||r.b===b)&&(l==='all'||(l==='ok')===r.ok));
+}
+function render(){
+ const f=filtered(),ok=DATA.filter(r=>r.ok);
+ const sent=ok.filter(r=>stat(r)!=='Belum').length;
+ $('sTot').textContent=ok.length;$('sSent').textContent=sent;$('sLeft').textContent=ok.length-sent;
+ const part=f.slice(0,shown);
+ $('list').innerHTML=part.length?part.map(r=>{
+  const s=stat(r),d=st[r.id]&&st[r.id].d;
+  const prog=r.ten?`Tenor ${r.ten} bln · sisa ${r.sisa} bln · ${r.pct}% terbayar`:'';
+  return `<div class="card ${s!=='Belum'?'sent':''}" data-id="${r.id}">
+  <div class="top"><div><span class="tag ${r.p.toLowerCase()}">${r.p}</span><span class="nm">${esc(r.n)}</span></div><div class="skor">Skor ${r.skor}</div></div>
+  <div><span class="chip">${esc(r.b)}</span><span class="chip">WA: ${esc(r.sw)}</span>${r.fu?`<span class="chip">FU1: ${esc(r.fu)}</span>`:''}</div>
+  ${prog?`<div class="meta">${prog}</div>`:''}
+  ${r.note?`<div class="meta">Catatan: ${esc(r.note)}</div>`:''}
+  <div class="meta">Saran: ${esc(r.saran)}${r.wa?' · '+r.wa:''}${d?' · dikirim '+d:''}</div>
+  <div class="row">
+   ${r.ok?`<a class="wa" href="${link(r)}" target="_blank" rel="noopener" data-go="${r.id}">Kirim WA</a>`:`<a class="wa off">Tidak ada link</a>`}
+   <select data-sel="${r.id}">${STS.map(x=>`<option${x===s?' selected':''}>${x}</option>`).join('')}</select>
+  </div>
+  ${r.ok?`<div class="row"><button class="btn" data-edit="${r.id}">${open[r.id]?'Tutup editor':(custom[r.id]!==undefined?'Edit pesan (sudah diubah)':'Edit pesan')}</button></div>`:''}
+  ${open[r.id]?`<textarea data-msg="${r.id}" style="margin-top:8px">${esc(msg(r))}</textarea><div class="row"><button class="btn" data-rst="${r.id}">Kembalikan ke template</button></div>`:''}
+  </div>`}).join(''):(DATA.length?'<div class="empty">Tidak ada data yang cocok.</div>':'<div class="empty">Belum ada data. Ketuk “Impor data konsumen” lalu pilih file Blast_Database_Prioritas.xlsx.</div>');
+ $('more').hidden=f.length<=shown;
+ $('more').textContent='Tampilkan lebih banyak ('+(f.length-shown)+' lagi)';
+}
+function today(){const d=new Date();return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()}
+$('list').addEventListener('click',e=>{
+ const a=e.target.closest('[data-go]');
+ if(a){const id=+a.dataset.go;if(stat({id})==='Belum'){st[id]={s:'Terkirim',d:today()};sv('blast_st',st);setTimeout(render,400)}}
+});
+$('list').addEventListener('change',e=>{
+ const s=e.target.closest('[data-sel]');
+ if(s){const id=+s.dataset.sel;st[id]={s:s.value,d:(st[id]&&st[id].d)||(s.value!=='Belum'?today():'')};if(s.value==='Belum')delete st[id];sv('blast_st',st);render()}
+});
+$('list').addEventListener('click',e=>{
+ const ed=e.target.closest('[data-edit]');
+ if(ed){const id=+ed.dataset.edit;open[id]=!open[id];render();return}
+ const rs=e.target.closest('[data-rst]');
+ if(rs){const id=+rs.dataset.rst;delete custom[id];sv('blast_custom',custom);render()}
+});
+$('list').addEventListener('input',e=>{
+ const m=e.target.closest('[data-msg]');
+ if(m){const id=+m.dataset.msg;custom[id]=m.value;sv('blast_custom',custom);const a=m.closest('.card').querySelector('[data-go]');const r=DATA.find(x=>x.id===id);if(a&&r)a.href=link(r)}
+});
+['q','fP','fK','fB','fL'].forEach(i=>$(i).addEventListener('input',()=>{shown=30;render()}));
+$('more').onclick=()=>{shown+=30;render()};
+$('sender').value=sender;$('tmpl').value=tmpls[curP];prev();
+$('sender').addEventListener('input',e=>{sender=e.target.value;sv('blast_sender',sender);prev();render()});
+$('tmpl').addEventListener('input',e=>{tmpls[curP]=e.target.value;sv('blast_tmpls',tmpls);prev();render()});
+$('tp').addEventListener('change',e=>{curP=e.target.value;$('tmpl').value=tmpls[curP];prev()});
+$('applyall').onclick=()=>{const t=tmpls[curP];['P1','P2','P3','P4'].forEach(k=>tmpls[k]=t);sv('blast_tmpls',tmpls);prev();render();$('msg').textContent='Template disalin ke semua prioritas.'};
+$('reset').onclick=()=>{tmpls={P1:DEF_TMPL,P2:DEF_TMPL,P3:DEF_TMPL,P4:DEF_TMPL};custom={};sender=DEF_SENDER;$('tmpl').value=tmpls[curP];$('sender').value=sender;sv('blast_tmpls',tmpls);sv('blast_custom',custom);sv('blast_sender',sender);prev();render()};
+function gprev(){const r=DATA.find(x=>x.ok)||DATA[0];$('gprev').textContent=$('gt').value.split('{NAMA}').join(r.n).split('{PENGIRIM}').join(sender)}
+$('gedit').onclick=()=>{const p=$('gpanel');p.hidden=!p.hidden;if(!p.hidden){$('gt').value=tmpls.P1;$('gok').textContent='';gprev();p.scrollIntoView({behavior:'smooth',block:'nearest'})}};
+$('gt').addEventListener('input',gprev);
+$('gcancel').onclick=()=>{$('gpanel').hidden=true};
+$('gsave').onclick=()=>{const t=$('gt').value;['P1','P2','P3','P4'].forEach(k=>tmpls[k]=t);sv('blast_tmpls',tmpls);if($('gclr').checked){custom={};sv('blast_custom',custom);$('gclr').checked=false}$('tmpl').value=tmpls[curP];prev();render();$('gpanel').hidden=true;$('gok').textContent='Template tersimpan dan dipakai untuk semua konsumen.'};
+$('copyst').onclick=async()=>{
+ const t=DATA.filter(r=>stat(r)!=='Belum').map(r=>[r.id,r.n,r.wa,stat(r),(st[r.id]||{}).d||''].join('\t')).join('\n')||'Belum ada status.';
+ try{await navigator.clipboard.writeText(t);$('msg').textContent='Rekap status tersalin. Tempel ke catatan atau Excel.'}catch(e){$('msg').textContent='Gagal menyalin di perangkat ini.'}
+};
+function tc(s){return String(s||'').toLowerCase().replace(/\b\w/g,c=>c.toUpperCase())}
+const BAD=['Tidak ada WA','Bukan konsumen','Nomor tidak valid','Nomor kosong'];
+function mapRow(o){
+ const g=k=>{const v=o[k];return v===undefined||v===null?'':String(v).trim()};
+ const n=k=>{const v=parseFloat(o[k]);return isNaN(v)?null:v};
+ const wa=g('NO WA').replace(/\.0$/,'').replace(/\D/g,'');
+ const sw=g('STATUS WA'),pct=n('% TERBAYAR');
+ return {id:parseInt(g('NO'))||0,p:g('PRIORITAS').slice(0,2)||'P4',skor:Math.round(n('SKOR')||0),b:g('BREND'),n:tc(g('NAMA KONSUMEN')),wa:wa,ok:wa.length>=11&&BAD.indexOf(sw)<0,sw:sw,fu:g('HASIL FU 1'),note:g('NOTE FU 1'),ten:n('TENOR'),sisa:n('SISA TENOR'),pct:pct===null?null:Math.round(pct*100),saran:g('SARAN TINDAK LANJUT')};
+}
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  let rows;
+  if(f.name.toLowerCase().endsWith('.json')){rows=JSON.parse(await f.text())}
+  else{const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const ws=wb.Sheets['Database Prioritas']||wb.Sheets[wb.SheetNames[0]];rows=XLSX.utils.sheet_to_json(ws,{defval:''}).map(mapRow).filter(r=>r.n)}
+  if(!rows.length)throw new Error('kosong');
+  rows.forEach((r,i)=>{if(!r.id)r.id=i+1});
+  DATA=rows;sv('blast_data',DATA);shown=30;render();
+  $('impmsg').textContent='Berhasil: '+rows.length+' konsumen dimuat ('+rows.filter(r=>r.ok).length+' punya link WA).';
+ }catch(err){$('impmsg').textContent='Gagal membaca file. Pastikan itu file Blast_Database_Prioritas.xlsx.'}
+ e.target.value='';
+};
+if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+
+render();
+</script>
+</body>
+</html>
